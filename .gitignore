@@ -1,0 +1,94 @@
+# Gitignore for Smart Inventory Tracker
+
+# Arduino/PlatformIO
+.pio/
+.vscode/
+.clang_complete
+.gcc-flags.json
+lib/readme.txt
+
+# Compiled files
+*.bin
+*.elf
+*.hex
+*.map
+
+# Configuration files with sensitive data
+config.h
+secrets.h
+*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# Node modules (if using npm for dashboard)
+node_modules/
+package-lock.json
+
+# IDE files
+.idea/
+*.swp
+*.swo
+*~
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Test data
+test_data/
+*.test
+
+# Environment variables
+.env
+.env.local
+
+# Build artifacts
+build/
+dist/
+out/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Editor directories
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.vs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+
+# Documentation build
+docs/_build/
+
+# Cache
+.cache/
+*.cache
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Credentials (IMPORTANT - never commit these!)
+credentials.json
+token.json
+service-account-key.json

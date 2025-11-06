@@ -1,0 +1,60 @@
+# Required Arduino Libraries
+
+## Installation Instructions
+
+Install these libraries through Arduino IDE Library Manager:
+`Sketch` → `Include Library` → `Manage Libraries`
+
+## Required Libraries
+
+### 1. MFRC522
+- **Name:** MFRC522
+- **Author:** GithubCommunity
+- **Version:** 1.4.10 or later
+- **Purpose:** RFID RC522 module interface
+- **Installation:** Search "MFRC522" in Library Manager
+
+### 2. ArduinoJson
+- **Name:** ArduinoJson
+- **Author:** Benoit Blanchon
+- **Version:** 6.21.0 or later (v6.x, NOT v7.x)
+- **Purpose:** JSON encoding/decoding for API communication
+- **Installation:** Search "ArduinoJson" in Library Manager
+- **Note:** Make sure to install version 6.x
+
+### 3. WiFi (Built-in)
+- **Purpose:** ESP32 WiFi connectivity
+- **Installation:** Included with ESP32 board package
+- **No separate installation needed**
+
+### 4. HTTPClient (Built-in)
+- **Purpose:** HTTP requests to Google Apps Script
+- **Installation:** Included with ESP32 board package
+- **No separate installation needed**
+
+### 5. SPI (Built-in)
+- **Purpose:** SPI communication with RFID module
+- **Installation:** Included with Arduino core
+- **No separate installation needed**
+
+## Verification
+
+After installing libraries, verify by checking:
+`Sketch` → `Include Library` → You should see all libraries listed
+
+## Troubleshooting
+
+### Library Not Found Error
+- Restart Arduino IDE after installation
+- Check library version compatibility
+- Manually install from GitHub if needed
+
+### ArduinoJson Version Conflict
+- Uninstall any existing ArduinoJson
+- Install version 6.x specifically
+- Avoid version 7.x (API changes)
+
+### ESP32 Board Not Available
+- Install ESP32 board support first
+- URL: `https://dl.espressif.com/dl/package_esp32_index.json`
+- Tools → Board → Boards Manager → Search "ESP32"
