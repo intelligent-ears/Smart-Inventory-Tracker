@@ -1,12 +1,12 @@
 /*
- * Smart Inventory Tracker - Google Apps Script Backend
+ * Smart Inventory Tracker - Google Apps Script Backend (UPDATED)
  * 
- * Deployment:
- * 1. Create a new Google Sheet
- * 2. Go to Extensions > Apps Script
- * 3. Paste this code
- * 4. Deploy as Web App (Execute as: Me, Access: Anyone)
- * 5. Copy the Web App URL to ESP32 code
+ * DEPLOYMENT STEPS:
+ * 1. Delete any existing deployments
+ * 2. Deploy as NEW Web App
+ * 3. Execute as: Me
+ * 4. Who has access: Anyone
+ * 5. Copy the /exec URL
  */
 
 // Sheet names
@@ -14,13 +14,26 @@ const ITEMS_SHEET = 'Items';
 const TRANSACTIONS_SHEET = 'Transactions';
 const ALERTS_SHEET = 'Alerts';
 
+// This function handles POST requests from ESP32
 function doPost(e) {
   try {
+    // Log the request for debugging
+    Logger.log('Received POST request');
+    
+    // Check if we have post data
+    if (!e || !e.postData) {
+      return createResponse({
+        status: 'error',
+        message: 'No data received'
+      });
+    }
+    
+    // Parse the JSON data
     const data = JSON.parse(e.postData.contents);
     const action = data.action;
     const rfidId = data.rfid_id;
     
-    Logger.log('Received action: ' + action + ' for RFID: ' + rfidId);
+    Logger.log('Action: ' + action + ', RFID: ' + rfidId);
     
     let result;
     
@@ -52,27 +65,37 @@ function doPost(e) {
       checkAlerts(rfidId);
     }
     
-    return ContentService.createTextOutput(JSON.stringify(result))
-      .setMimeType(ContentService.MimeType.JSON);
+    return createResponse(result);
       
   } catch (error) {
     Logger.log('Error: ' + error.message);
-    return ContentService.createTextOutput(JSON.stringify({
+    return createResponse({
       status: 'error',
       message: error.message
-    })).setMimeType(ContentService.MimeType.JSON);
+    });
   }
 }
 
+// Helper function to create proper response
+function createResponse(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// This function handles GET requests (for testing)
 function doGet(e) {
   const action = e.parameter.action;
   
-  if (action === 'dashboard') {
-    return HtmlService.createHtmlOutputFromFile('dashboard')
-      .setTitle('Inventory Dashboard');
+  if (action === 'test') {
+    return createResponse({
+      status: 'success',
+      message: 'API is working!',
+      timestamp: new Date().toISOString()
+    });
   }
   
-  return ContentService.createTextOutput('Smart Inventory Tracker API v1.0');
+  return ContentService.createTextOutput('Smart Inventory Tracker API v1.0 - Ready');
 }
 
 function registerItem(rfidId, itemName, quantity, location, timestamp) {
@@ -331,19 +354,6 @@ function createAlert(rfidId, itemName, alertType, message, priority) {
     timestamp,
     'ACTIVE'
   ]);
-  
-  // Send email notification (optional)
-  // sendEmailAlert(itemName, message, priority);
-}
-
-function sendEmailAlert(itemName, message, priority) {
-  const email = 'your-email@example.com'; // Update with your email
-  const subject = '[' + priority + '] Inventory Alert: ' + itemName;
-  const body = 'Alert: ' + message + '\n\nItem: ' + itemName + 
-               '\n\nPlease check the inventory dashboard for details.';
-  
-  // Uncomment to enable email alerts
-  // MailApp.sendEmail(email, subject, body);
 }
 
 function getSheet(sheetName) {
@@ -355,52 +365,4 @@ function getSheet(sheetName) {
   }
   
   return sheet;
-}
-
-// Utility function to get all inventory data (for dashboard)
-function getAllInventory() {
-  const itemsSheet = getSheet(ITEMS_SHEET);
-  const data = itemsSheet.getDataRange().getValues();
-  
-  const items = [];
-  for (let i = 1; i < data.length; i++) {
-    items.push({
-      rfid_id: data[i][0],
-      item_name: data[i][1],
-      sku: data[i][2],
-      category: data[i][3],
-      current_quantity: data[i][4],
-      location: data[i][5],
-      reorder_threshold: data[i][6],
-      unit_cost: data[i][7],
-      supplier: data[i][8],
-      last_updated: data[i][9]
-    });
-  }
-  
-  return items;
-}
-
-// Utility function to get recent transactions (for dashboard)
-function getRecentTransactions(limit = 50) {
-  const transSheet = getSheet(TRANSACTIONS_SHEET);
-  const data = transSheet.getDataRange().getValues();
-  
-  const transactions = [];
-  const startRow = Math.max(1, data.length - limit);
-  
-  for (let i = data.length - 1; i >= startRow; i--) {
-    transactions.push({
-      transaction_id: data[i][0],
-      rfid_id: data[i][1],
-      type: data[i][2],
-      quantity: data[i][3],
-      location: data[i][4],
-      timestamp: data[i][5],
-      user_id: data[i][6],
-      notes: data[i][7]
-    });
-  }
-  
-  return transactions;
 }

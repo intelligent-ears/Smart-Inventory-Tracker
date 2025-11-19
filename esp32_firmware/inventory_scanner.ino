@@ -26,25 +26,23 @@
 #include <time.h>
 
 // Pin Definitions
-// Try these alternative pins if default doesn't work:
-// Option 1 (default): SS=5, RST=22
-// Option 2 (alternative): SS=21, RST=22
-// Option 3 (alternative): SS=15, RST=4
-
-#define SS_PIN 21    // Changed from 5 to 21 (try this first)
-#define RST_PIN 22
+// RFID RC522 connection pins
+#define SS_PIN 5     // SDA pin - connect RC522 SDA to GPIO 5
+#define RST_PIN 22   // RST pin - connect RC522 RST to GPIO 22
 #define LED_PIN 2    // Built-in LED on most ESP32 boards (GPIO 2)
 
-// SPI Pins (hardware SPI - don't change these):
-// SCK  = GPIO 18
-// MOSI = GPIO 23  
-// MISO = GPIO 19
+// Hardware SPI Pins (automatically used by ESP32):
+// SCK  = GPIO 18  (connect RC522 SCK here)
+// MOSI = GPIO 23  (connect RC522 MOSI here)
+// MISO = GPIO 19  (connect RC522 MISO here)
 
 // WiFi Credentials (Update these with your actual WiFi details)
 const char* ssid = "YOUR_WIFI_SSID";              // Replace with your WiFi network name
 const char* password = "YOUR_WIFI_PASSWORD";       // Replace with your WiFi password
 
 // Cloud API Endpoint (Update with your Google Apps Script Web App URL)
+// IMPORTANT: Use the Web App URL that ends with /exec
+// Example: https://script.google.com/macros/s/AKfycby.../exec
 const char* serverUrl = "YOUR_GOOGLE_SCRIPT_URL";  // Replace with your deployed Google Apps Script URL
 
 // NTP Server for timestamps
@@ -335,6 +333,9 @@ void sendToCloud(String rfidID, String action, int quantity, String location, St
   HTTPClient http;
   http.begin(serverUrl);
   http.addHeader("Content-Type", "application/json");
+  
+  // Enable following redirects (fixes 302 error)
+  http.setFollowRedirects(HTTPC_FORCE_FOLLOW_REDIRECTS);
   
   // Create JSON payload
   StaticJsonDocument<512> doc;
